@@ -905,12 +905,17 @@ export default {
       </template>
       <!------ SINGLE PROCESS ------>
       <template v-else-if="showAsForm">
-        <TableOfContents
+        <div
           v-if="showToc"
           class="cru__toc"
           :style="tocContainerHeight ? { '--toc-container-height': `${tocContainerHeight}px` } : {}"
-          :accordions="accordions"
-        />
+        >
+          <TableOfContents
+            class="cru__toc-list"
+            :accordions="accordions"
+          />
+          <slot name="toc-footer" />
+        </div>
         <div
           v-if="_selectedSubtype || !subtypes.length"
           class="cru__content resource-container"
@@ -1153,8 +1158,19 @@ form.create-resource-container .cru {
     align-self: flex-start;
     max-height: var(--toc-container-height, calc(100vh - 24px - $footer-height - calc( 2 * var(--gap-lg)) - 125px));
     transition: max-height 50ms ease-in-out;
-    overflow-y: auto;
-    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    // sticky makes this a stacking context painted in dom order with the form
+    // form fields such as .labeled-input set z-index 0, so they would cover toc-footer content drawn over the form
+    z-index: 1;
+
+    // the toc-footer slot sits outside the scrolling list, so content it positions outside the column is not clipped
+    &-list {
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
   }
 
   &__content {
